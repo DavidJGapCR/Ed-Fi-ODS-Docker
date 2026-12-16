@@ -111,6 +111,8 @@ services:
       EdFiApiDiscoveryUrl: "https://localhost/${ODS_VIRTUAL_NAME:-api}/"
       EnableDockerEnvironment: "true"
       ReverseProxy__UseForwardedHeaders: "true"
+      # Trust the X-Forwarded-* headers set by the gateway on the Docker networks.
+      ReverseProxy__KnownNetworks: "172.16.0.0/12,192.168.0.0/16"
       ADMIN_API_HEALTHCHECK_TEST: ${ADMIN_API_HEALTHCHECK_TEST?Please consult env.example to set the Admin API healthcheck test}
     depends_on:
       - pb-admin
