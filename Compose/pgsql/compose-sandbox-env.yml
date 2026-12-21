@@ -255,6 +255,9 @@ services:
       adminapp-api:
         condition: service_healthy
     restart: on-failure:3
+    # Not a web server, unlike the other containers that use this image.
+    healthcheck:
+      disable: true
     container_name: ed-fi-sandbox-init
 
   swagger:
