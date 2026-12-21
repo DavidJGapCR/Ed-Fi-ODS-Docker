@@ -216,6 +216,7 @@ async function main() {
   await waitUntilReachable(ADMIN_API);
   await waitUntilReachable(env('ODS_API_URL'));
   await waitUntilReachable(`${ADMIN_APP}/api/healthcheck`);
+  await waitUntilReachable(env('OIDC_TOKEN_URL').replace('/protocol/openid-connect/token', ''));
 
   const adminDb = await connect('db-admin', 'EdFi_Admin');
   const appDb = await connect('db-adminapp', 'sbaa');

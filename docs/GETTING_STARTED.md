@@ -127,7 +127,7 @@ Once the containers have started and finished initializing, the sandbox ODS web 
 
 To sign in to Admin App, use the `ADMINAPP_ADMIN_USER` and `ADMINAPP_ADMIN_PASSWORD` values from your `.env` file.
 
-On the first start, the `ed-fi-sandbox-init` container creates two sandboxes and then exits. This takes about four minutes, because the sample databases have to load first:
+On the first start, the `ed-fi-sandbox-init` container creates two sandboxes and then exits. This takes about five minutes, because the sample databases have to load first:
 
 | Sandbox | Data | Key and secret |
 |:----------|:----------|:----------|

@@ -176,6 +176,18 @@ services:
 
   adminapp-api:
     image: edfialliance/admin-app-api:${ADMINAPP_TAG}
+    # Admin App registers its identity provider only once, when it starts. It reaches
+    # Keycloak through the gateway, so wait until both are ready. This uses
+    # Node.js because curl always resolves localhost to the container itself.
+    entrypoint:
+      - sh
+      - -c
+      - |
+        until node -e 'fetch("https://localhost/auth/realms/edfi").then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))'; do
+          echo "Waiting for Keycloak..."
+          sleep 5
+        done
+        exec dumb-init -- node dist/packages/api/main.js
     environment:
       NODE_EXTRA_CA_CERTS: /app/ssl/server.crt
       DB_ENGINE: pgsql
@@ -214,8 +226,7 @@ services:
     volumes:
       - ./AdminApp/fe-nginx.conf:/etc/nginx/nginx.conf:ro
     depends_on:
-      adminapp-api:
-        condition: service_healthy
+      - adminapp-api
     restart: always
     hostname: adminapp-fe
     container_name: ed-fi-adminapp-fe

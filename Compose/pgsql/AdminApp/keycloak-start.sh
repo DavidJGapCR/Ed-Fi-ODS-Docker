@@ -12,6 +12,9 @@ set -e
 KCADM="/opt/keycloak/bin/kcadm.sh"
 KCADM_CONFIG="--config /tmp/kcadm.config"
 
+# The health check looks for this file, which stays when the container restarts.
+rm -f /tmp/ready
+
 sed -e "s|{{BASE_URL}}|${BASE_URL}|g" \
     -e "s|{{BASE_URL_DEV}}|http://localhost:3333|g" \
     -e "s|{{KEYCLOAK_EDFIADMINAPP_CLIENT_SECRET}}|${KEYCLOAK_EDFIADMINAPP_CLIENT_SECRET}|g" \
