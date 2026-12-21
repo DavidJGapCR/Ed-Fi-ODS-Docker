@@ -16,3 +16,7 @@ for template in Minimal Populated; do
     ALTER DATABASE "Ods_${template}_Template" WITH IS_TEMPLATE true;
 EOSQL
 done
+
+# The image stops PostgreSQL after this script, and fails if that takes longer than
+# 60 seconds. Write the new data to disk now, so that it stops quickly.
+psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" -c "CHECKPOINT;"
