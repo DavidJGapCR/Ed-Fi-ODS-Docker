@@ -16,11 +16,12 @@ services:
     ports:
       - "5403:${PGBOUNCER_LISTEN_PORT:-6432}"
 
-  # Uncomment to supply the SQL dump files that let each per-school-year db-ods-YYYY create the
-  # Ods_Minimal_Template/Ods_Populated_Template databases (pre-building them ahead of a future
-  # Admin API Instance Management wiring for this OdsContext topology). Point each
-  # SQL_BACKUPS_FOLDER_<year> at a host folder containing EdFi.Ods.Minimal.Template.sql and/or
-  # EdFi.Ods.Populated.Template.sql.
+  # Uncomment to supply your own SQL dump files for the Ods_Minimal_Template/Ods_Populated_Template
+  # databases used by Admin API's Instance Management feature (AppSettings__EnableDataStoreManagement).
+  # Without a mounted file, Ods_Minimal_Template is built from the SQL bundled in the db-ods image;
+  # Ods_Populated_Template is only built when EdFi.Ods.Populated.Template.sql is mounted. Point each
+  # SQL_BACKUPS_FOLDER* variable below at a host folder containing EdFi.Ods.Minimal.Template.sql and/or
+  # EdFi.Ods.Populated.Template.sql. Applied only on db-ods's first startup (empty data volume).
   # db-ods-2022:
   #   volumes:
   #     - ${SQL_BACKUPS_FOLDER_2022}:/var/opt/pgsql/data/sql-backups/:ro

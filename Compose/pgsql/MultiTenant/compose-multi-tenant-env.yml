@@ -16,10 +16,10 @@ services:
       POPULATED_SQL_PATH: "${POPULATED_SQL_PATH:-/var/opt/pgsql/data/sql-backups/EdFi.Ods.Populated.Template.sql}"
     volumes:
       - vol-db-ods-tenant1:/var/lib/postgresql/data
-      # Creates Ods_Minimal_Template/Ods_Populated_Template for Admin API's Instance Management
-      # feature. Runs only if the two SQL files exist - see the SQL_BACKUPS_FOLDER example in
-      # compose-multi-tenant-env.override.yml.example to supply them.
-      - ./ods-template-databases.sh:/docker-entrypoint-initdb.d/9-ods-template-databases.sh
+      # Creates Ods_Minimal_Template (from the SQL bundled in this image, or a mounted file) and
+      # Ods_Populated_Template (only if mounted - see the SQL_BACKUPS_FOLDER example in
+      # compose-multi-tenant-env.override.yml.example) for Admin API's Instance Management feature.
+      - ./ods-template-databases.sh:/docker-entrypoint-initdb.d/z-ods-template-databases.sh
     restart: always
     container_name: ed-fi-db-ods-tenant1
     healthcheck:
@@ -37,10 +37,10 @@ services:
       POPULATED_SQL_PATH: "${POPULATED_SQL_PATH:-/var/opt/pgsql/data/sql-backups/EdFi.Ods.Populated.Template.sql}"
     volumes:
       - vol-db-ods-tenant2:/var/lib/postgresql/data
-      # Creates Ods_Minimal_Template/Ods_Populated_Template for Admin API's Instance Management
-      # feature. Runs only if the two SQL files exist - see the SQL_BACKUPS_FOLDER example in
-      # compose-multi-tenant-env.override.yml.example to supply them.
-      - ./ods-template-databases.sh:/docker-entrypoint-initdb.d/9-ods-template-databases.sh
+      # Creates Ods_Minimal_Template (from the SQL bundled in this image, or a mounted file) and
+      # Ods_Populated_Template (only if mounted - see the SQL_BACKUPS_FOLDER example in
+      # compose-multi-tenant-env.override.yml.example) for Admin API's Instance Management feature.
+      - ./ods-template-databases.sh:/docker-entrypoint-initdb.d/z-ods-template-databases.sh
     restart: always
     container_name: ed-fi-db-ods-tenant2
     healthcheck:
@@ -54,6 +54,8 @@ services:
       POSTGRES_USER: "${POSTGRES_USER}"
       POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
       ODS_PGBOUNCER_PORT: "${PGBOUNCER_LISTEN_PORT:-6432}"
+      # Used by bootstrap.sh to encrypt the OdsInstances connection strings it seeds.
+      ODS_CONNECTION_STRING_ENCRYPTION_KEY: "${ODS_CONNECTION_STRING_ENCRYPTION_KEY}"
       ODS_POSTGRES_HOST: pb-ods-tenant1
       NPG_POOLING_ENABLED: "${NPG_POOLING_ENABLED:-false}"
       NPG_API_MAX_POOL_SIZE_ODS: "${NPG_API_MAX_POOL_SIZE_ODS}"
@@ -74,6 +76,8 @@ services:
       POSTGRES_USER: "${POSTGRES_USER}"
       POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
       ODS_PGBOUNCER_PORT: "${PGBOUNCER_LISTEN_PORT:-6432}"
+      # Used by bootstrap.sh to encrypt the OdsInstances connection strings it seeds.
+      ODS_CONNECTION_STRING_ENCRYPTION_KEY: "${ODS_CONNECTION_STRING_ENCRYPTION_KEY}"
       ODS_POSTGRES_HOST: pb-ods-tenant2
       NPG_POOLING_ENABLED: "${NPG_POOLING_ENABLED:-false}"
       NPG_API_MAX_POOL_SIZE_ODS: "${NPG_API_MAX_POOL_SIZE_ODS}"
@@ -159,9 +163,16 @@ services:
       AppSettings__DatabaseEngine: "PostgreSql"
       AppSettings__EnableApplicationResetEndpoint: ${ENABLE_APPLICATION_RESET_ENDPOINT:-true}
       AppSettings__EnableDataStoreManagement: ${ENABLE_DATA_STORE_MANAGEMENT:-false}
-      AppSettings__EncryptionKey: "TDMyNH0lJmo7aDRnNXYoSmAwSXQpV09nbitHSWJTKn0="
+      # Must match the ODS API's ODS_CONNECTION_STRING_ENCRYPTION_KEY: Admin API encrypts the connection
+      # strings it writes to EdFi_Admin.OdsInstances (e.g. for Instance Management), and the ODS API
+      # decrypts them with that key.
+      AppSettings__EncryptionKey: "${ODS_CONNECTION_STRING_ENCRYPTION_KEY}"
       AppSettings__PathBase: ${ADMIN_API_VIRTUAL_NAME:-adminapi}
       AppSettings__PreventDuplicateApplications: "${PREVENT_DUPLICATE_APPLICATIONS:-false}"
+      AuditLogging__Enabled: ${AUDIT_LOGGING_ENABLED:-true}
+      # Admin API runs behind the nginx gateway, which sends X-Forwarded-For/Proto/Host.
+      ReverseProxy__UseForwardedHeaders: ${REVERSE_PROXY_USE_FORWARDED_HEADERS:-true}
+      ReverseProxy__KnownNetworks: "${REVERSE_PROXY_KNOWN_NETWORKS:-172.16.0.0/12,192.168.0.0/16}"
       AdminConsoleSettings__CorsSettings__AllowedOrigins: "${ALLOWED_ORIGINS:-https://localhost}"
       AdminConsoleSettings__CorsSettings__EnableCors: "${ENABLE_CORS:-false}"
       Authentication__IssuerUrl: ${ISSUER_URL}
